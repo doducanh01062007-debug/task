@@ -35,7 +35,7 @@ def draw_cost_generation(y_list):
     plt.ylabel("Cost")
 
     plt.show()
-
+    plt.savefig("cost.png")
 
 def draw_path(solution):
     x_list = []
@@ -53,6 +53,7 @@ def draw_path(solution):
     ax.set_ylim(0, 300)
 
     plt.show()
+    plt.savefig("path.png")
 
 
 last_generation, y_axis = genetic_algorithm(
