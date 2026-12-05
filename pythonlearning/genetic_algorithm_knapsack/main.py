@@ -3,7 +3,7 @@ import items
 import matplotlib.pyplot as plt
 
 # INPUTS
-file_name = "genetic_algorithm_knapsack\items"  # write the input file's path if the main file and it are not in the same directory
+file_name = "items"  # write the input file's path if the main file and it are not in the same directory
 
 # carrier - limitation for weight
 carrier_limit = 25.0  # kg
@@ -188,3 +188,4 @@ plt.xlabel('generations')
 plt.ylabel('values')
 plt.title("Values of the solutions during the generations")
 plt.show()
+plt.savefig("values.png")
