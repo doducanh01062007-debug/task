@@ -3,8 +3,8 @@ import math
 
 class Node:  
     def __init__(self, id, x, y):
-        self.x = int(x)
-        self.y = int(y)
+        self.x = float(x)
+        self.y = float(y)
         self.id = int(id)
 
 
@@ -27,7 +27,7 @@ def create_distance_matrix(node_list):
     for i in range(0, len(matrix)-1):
         for j in range(0, len(matrix[0])-1):
             matrix[node_list[i].id][node_list[j].id] = math.sqrt(
-                pow((node_list[i].x - node_list[j].x), 2) + pow((node_list[i].y - node_list[j].y), 2)
+                (pow((node_list[i].x - node_list[j].x), 2) + pow((node_list[i].y - node_list[j].y), 2))
             )
     return matrix
 

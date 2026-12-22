@@ -13,7 +13,7 @@ dataset = Ch.dataset
 
 
 def genetic_algorithm(num_of_generations, pop_size, mutation_rate, data_list):
-    new_gen = GA.initialization(data_list, pop_size)  
+    new_gen = GA.initialization_greedy_and_random(data_list, pop_size)  
 
     costs_for_plot = []  
     for iteration in range(0, num_of_generations):

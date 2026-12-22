@@ -3,45 +3,71 @@ import Chromosome as ch
 
 
 def create_random_list(n_list):
-    start = n_list[0] 
+    start = n_list[0]
     temp = n_list[1:]
-    temp = random.sample(temp, len(temp)) 
+    temp = random.sample(temp, len(temp))
 
-    temp.insert(0, start) 
-    temp.append(start)  
+    temp.insert(0, start)
+    temp.append(start)
     return temp
+
+
+def create_greedy_list(n_list):
+    """Build a closed Nearest-Neighbor greedy tour [start, ..., start]."""
+    start = n_list[0]
+    unvisited = list(n_list[1:])
+    current = start
+    tour = [start]
+
+    while unvisited:
+        cur_idx = current.id - 1
+        row = ch.matrix[cur_idx]
+        nearest_pos = min(
+            range(len(unvisited)),
+            key=lambda i: row[unvisited[i].id - 1],
+        )
+        current = unvisited.pop(nearest_pos)
+        tour.append(current)
+
+    tour.append(start)
+    return tour
 
 
 def initialization(data, pop_size):
     initial_population = []
-    for i in range(0, pop_size):  
+    for _ in range(pop_size):
         temp = create_random_list(data)
-        new_ch = ch.Chromosome(temp)
-        initial_population.append(new_ch)
+        initial_population.append(ch.Chromosome(temp))
     return initial_population
 
 
-def selection(population):  
-    ticket_1, ticket_2, ticket_3, ticket_4 = random.sample(range(0,199), 4) 
+def initialization_greedy_and_random(data, pop_size):
+    """Initialize 1 individual using Greedy TSP and the rest randomly."""
+    if pop_size <= 0:
+        return []
+    greedy_tour = create_greedy_list(data)
+    initial_population = [ch.Chromosome(greedy_tour)]
+    for _ in range(pop_size - 1):
+        temp = create_random_list(data)
+        initial_population.append(ch.Chromosome(temp))
+    return initial_population
 
-    candidate_1 = population[ticket_1]
-    candidate_2 = population[ticket_2]
-    candidate_3 = population[ticket_3]
-    candidate_4 = population[ticket_4]
 
-    if candidate_1.fitness_value > candidate_2.fitness_value:
-        winner = candidate_1
-    else:
+def selection(population):
+    candidate_1, candidate_2, candidate_3, candidate_4 = random.sample(population, 4)
+
+    winner = candidate_1
+    if candidate_2.fitness_value > winner.fitness_value:
         winner = candidate_2
-
     if candidate_3.fitness_value > winner.fitness_value:
         winner = candidate_3
     if candidate_4.fitness_value > winner.fitness_value:
         winner = candidate_4
-    return winner 
+    return winner
+
 
 def crossover_mix(p_1, p_2):
-    one_point = random.randint(2, len(p_1.chromosome)-2)
+    one_point = random.randint(2, len(p_1.chromosome) - 2)
 
     child_1 = p_1.chromosome[1:one_point]
     child_2 = p_2.chromosome[1:one_point]
@@ -63,68 +89,52 @@ def crossover_mix(p_1, p_2):
 
     return child_1, child_2
 
+
 def mutationo(chromosome):
-    mutation_index_1, mutation_index_2 = random.sample(range(1,len(chromosome)), 2)
-    chromosome[mutation_index_1], chromosome[mutation_index_2] = chromosome[mutation_index_2], chromosome[mutation_index_1]
+    mutation_index_1, mutation_index_2 = random.sample(range(1, len(chromosome) - 1), 2)
+    chromosome[mutation_index_1], chromosome[mutation_index_2] = (
+        chromosome[mutation_index_2],
+        chromosome[mutation_index_1],
+    )
     return chromosome
 
 
 def mutation(chromosome):
-
     idx_1, idx_2 = random.sample(range(1, len(chromosome) - 1), 2)
-    
-    
     begin = min(idx_1, idx_2)
     end = max(idx_1, idx_2)
-    
-    chromosome[begin:end+1] = chromosome[begin:end+1][::-1]
-    
+    chromosome[begin : end + 1] = chromosome[begin : end + 1][::-1]
     return chromosome
+
 
 def find_best(generation):
     best = generation[0]
     for n in range(1, len(generation)):
         if generation[n].cost < best.cost:
             best = generation[n]
-
     return best
+
 
 def find_three_best(generation):
     if not generation:
         return []
+    return sorted(generation, key=lambda indiv: indiv.cost)[:3]
 
-    best_three = []
-    for indiv in generation:
-        if len(best_three) < 3:
-            best_three.append(indiv)
-        else:
-            worst_idx = 0
-            for i in range(1, len(best_three)):
-                if best_three[i].cost > best_three[worst_idx].cost:
-                    worst_idx = i
-
-            if indiv.cost < best_three[worst_idx].cost:
-                best_three[worst_idx] = indiv
-
-    return best_three
 
 def create_new_generation(previous_generation, mutation_rate):
+    target_size = len(previous_generation)
     new_generation = list(find_three_best(previous_generation))
 
-    for a in range(0, int((len(previous_generation)-3)/2)):
+    while len(new_generation) < target_size:
         parent_1 = selection(previous_generation)
         parent_2 = selection(previous_generation)
 
         child_1, child_2 = crossover_mix(parent_1, parent_2)
-        child_1 = ch.Chromosome(child_1)
-        child_2 = ch.Chromosome(child_2)
-
         if random.random() < mutation_rate:
-            mutated = mutation(child_1.chromosome)
-            child_1 = ch.Chromosome(mutated)
+            child_1 = mutation(child_1)
 
-        new_generation.append(child_1)
-        new_generation.append(child_2)
+        new_generation.append(ch.Chromosome(child_1))
+        if len(new_generation) < target_size:
+            new_generation.append(ch.Chromosome(child_2))
 
     return new_generation
-
