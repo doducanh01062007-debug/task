@@ -41,7 +41,7 @@ def selection(population):
     return winner 
 
 def crossover_mix(p_1, p_2):
-    one_point = random.randint(2, 278)
+    one_point = random.randint(2, len(p_1.chromosome)-2)
 
     child_1 = p_1.chromosome[1:one_point]
     child_2 = p_2.chromosome[1:one_point]
@@ -64,7 +64,7 @@ def crossover_mix(p_1, p_2):
     return child_1, child_2
 
 def mutationo(chromosome):
-    mutation_index_1, mutation_index_2 = random.sample(range(1,279), 2)
+    mutation_index_1, mutation_index_2 = random.sample(range(1,len(chromosome)), 2)
     chromosome[mutation_index_1], chromosome[mutation_index_2] = chromosome[mutation_index_2], chromosome[mutation_index_1]
     return chromosome
 
