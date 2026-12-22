@@ -40,9 +40,8 @@ def selection(population):
         winner = candidate_4
     return winner 
 
-
 def crossover_mix(p_1, p_2):
-    one_point = random.randint(2, 14)
+    one_point = random.randint(2, 278)
 
     child_1 = p_1.chromosome[1:one_point]
     child_2 = p_2.chromosome[1:one_point]
@@ -50,8 +49,8 @@ def crossover_mix(p_1, p_2):
     set_1 = set(child_1)
     set_2 = set(child_2)
 
-    child_1_remain = [item for item in p_2.chromosome[1:-1] if item not in child_1]
-    child_2_remain = [item for item in p_1.chromosome[1:-1] if item not in child_2]
+    child_1_remain = [item for item in p_2.chromosome[1:-1] if item not in set_1]
+    child_2_remain = [item for item in p_1.chromosome[1:-1] if item not in set_2]
 
     child_1 += child_1_remain
     child_2 += child_2_remain
@@ -64,6 +63,10 @@ def crossover_mix(p_1, p_2):
 
     return child_1, child_2
 
+def mutationo(chromosome):
+    mutation_index_1, mutation_index_2 = random.sample(range(1,279), 2)
+    chromosome[mutation_index_1], chromosome[mutation_index_2] = chromosome[mutation_index_2], chromosome[mutation_index_1]
+    return chromosome
 
 
 def mutation(chromosome):
@@ -95,13 +98,11 @@ def find_three_best(generation):
         if len(best_three) < 3:
             best_three.append(indiv)
         else:
-            # Tìm phần tử có cost lớn nhất (tệ nhất) trong best_three hiện tại
             worst_idx = 0
             for i in range(1, len(best_three)):
                 if best_three[i].cost > best_three[worst_idx].cost:
                     worst_idx = i
 
-            # Nếu cá thể hiện tại tốt hơn (cost nhỏ hơn) thì thay thế
             if indiv.cost < best_three[worst_idx].cost:
                 best_three[worst_idx] = indiv
 
